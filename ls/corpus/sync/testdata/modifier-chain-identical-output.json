@@ -107,6 +107,17 @@
             "change": 2,
             "save": true
           },
+          "completionProvider": {
+            "triggerCharacters": [
+              ":",
+              ".",
+              "\u003e",
+              "@",
+              "/",
+              "\\",
+              "?"
+            ]
+          },
           "signatureHelpProvider": {
             "triggerCharacters": [
               "(",

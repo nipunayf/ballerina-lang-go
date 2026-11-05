@@ -27,6 +27,7 @@ import (
 	"sync"
 
 	"github.com/ballerina-nutcracker/ballerina/ls/core/compile"
+	"github.com/ballerina-nutcracker/ballerina/ls/core/completion"
 	"github.com/ballerina-nutcracker/ballerina/ls/core/event"
 	"github.com/ballerina-nutcracker/ballerina/ls/core/observability"
 	"github.com/ballerina-nutcracker/ballerina/ls/core/workspace"
@@ -119,8 +120,10 @@ type Server struct {
 	transport         protocol.Transport
 	projects          *workspace.ProjectService
 	compiler          *compile.CompilationService
+	completion        *completion.Service
 	bus               *event.Bus
 	versionSupport    bool
+	snippetSupport    bool
 	signatureOffsets  bool
 	signatureMarkdown bool
 	initialized       bool
@@ -152,6 +155,23 @@ func WithLogger(logger *observability.Logger) Option {
 	}
 }
 
+// WithCompletionOptions replaces the completion service with one using options.
+// To retain available packages, include completion.WithAvailablePackages here;
+// this option and WithAvailablePackages overwrite earlier completion options.
+func WithCompletionOptions(options ...completion.Option) Option {
+	return func(s *Server) {
+		s.completion = completion.New(s.compiler, options...)
+	}
+}
+
+// WithAvailablePackages replaces the completion service with one using packages.
+// It discards earlier completion options; use WithCompletionOptions to combine them.
+func WithAvailablePackages(packages []completion.AvailablePackage) Option {
+	return func(s *Server) {
+		s.completion = completion.New(s.compiler, completion.WithAvailablePackages(packages))
+	}
+}
+
 // New creates a Server using the supplied transport and services, then applies
 // opts in order. A non-nil bus enables event-driven diagnostic publication.
 func New(transport protocol.Transport, projects *workspace.ProjectService, compiler *compile.CompilationService, bus *event.Bus, opts ...Option) *Server {
@@ -159,6 +179,7 @@ func New(transport protocol.Transport, projects *workspace.ProjectService, compi
 		transport:     transport,
 		projects:      projects,
 		compiler:      compiler,
+		completion:    completion.New(compiler),
 		bus:           bus,
 		lastPublished: make(map[string]uint64),
 		registry:      newRequestRegistry(),
@@ -323,6 +344,8 @@ func (s *Server) dispatchTracked(ctx context.Context, message protocol.Message) 
 	case "textDocument/signatureHelp":
 		id, _ := requestIDKey(message.ID)
 		return s.handleSignature(ctx, s.registry.lookup(id).signature)
+	case "textDocument/completion":
+		return s.handleCompletion(ctx, message)
 	}
 	return trackedResult{err: &protocol.RPCError{Code: rpcMethodNotFound, Message: "method not found"}, handled: true}
 }
@@ -360,6 +383,13 @@ func (s *Server) handleInitialize(_ context.Context, params json.RawMessage) (an
 				s.configureSignatureInformation(information)
 			}
 		}
+		if completionCaps, ok := caps.Completion.Value(); ok {
+			if item, ok := completionCaps.CompletionItem.Value(); ok {
+				if snippetSupport, ok := item.SnippetSupport.Value(); ok {
+					s.snippetSupport = snippetSupport
+				}
+			}
+		}
 		if diagCaps, ok := caps.PublishDiagnostics.Value(); ok {
 			if versionSupport, ok := diagCaps.VersionSupport.Value(); ok {
 				s.versionSupport = versionSupport
@@ -374,6 +404,7 @@ func (s *Server) handleInitialize(_ context.Context, params json.RawMessage) (an
 	return protocol.InitializeResult{Capabilities: protocol.ServerCapabilities{
 		TextDocumentSync:      protocol.NewOptional(protocol.NewOrServerCapabilitiesTextDocumentSyncTextDocumentSyncOptions(opts)),
 		SignatureHelpProvider: protocol.NewOptional(protocol.SignatureHelpOptions{TriggerCharacters: protocol.NewOptional([]string{"(", ","})}),
+		CompletionProvider:    protocol.NewOptional(protocol.CompletionOptions{TriggerCharacters: protocol.NewOptional([]string{":", ".", ">", "@", "/", "\\", "?"})}),
 	}}, true
 }
 
