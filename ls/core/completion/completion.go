@@ -64,6 +64,7 @@ func New(compiler *compile.CompilationService, options ...Option) *Service {
 }
 
 // Complete returns candidates at req.Offset, clamped to the bounds of req.Text.
+// It returns no candidates when the sealed module was parsed from text other than req.Text.
 func (s *Service) Complete(ctx stdcontext.Context, req Request) ([]protocol.CompletionItem, error) {
 	if req.Offset < 0 {
 		req.Offset = 0
@@ -80,6 +81,9 @@ func (s *Service) Complete(ctx stdcontext.Context, req Request) ([]protocol.Comp
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
+	}
+	if text, ok := sm.SourceText(req.URI); !ok || text != req.Text {
+		return emptyItems, nil
 	}
 	return completeAt(req, sm, s.packages), nil
 }

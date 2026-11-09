@@ -288,11 +288,12 @@ func (s *Server) handleTrackedRequest(ctx context.Context, message protocol.Mess
 		// Initialize before dispatch so a release cannot race the worker's startup.
 		entry.release = make(chan struct{})
 	}
+	run := s.prepareTracked(message)
 	s.requestWG.Add(1)
 	go func() {
 		defer s.requestWG.Done()
 		defer s.registry.unregister(idKey)
-		res := s.dispatchTracked(reqCtx, message)
+		res := run(reqCtx)
 		if !res.handled {
 			return
 		}
@@ -321,14 +322,19 @@ type trackedResult struct {
 	handled bool
 }
 
-func (s *Server) dispatchTracked(ctx context.Context, message protocol.Message) trackedResult {
+// prepareTracked runs on the Serve goroutine and returns the work for the request goroutine.
+func (s *Server) prepareTracked(message protocol.Message) func(context.Context) trackedResult {
 	switch message.Method {
 	case testBlockMethod:
-		return s.handleTestBlockRequest(ctx, message)
+		return func(ctx context.Context) trackedResult { return s.handleTestBlockRequest(ctx, message) }
 	case "textDocument/completion":
-		return s.handleCompletion(ctx, message)
+		return s.prepareCompletion(message)
 	}
-	return trackedResult{err: &protocol.RPCError{Code: rpcMethodNotFound, Message: "method not found"}, handled: true}
+	return replyWith(trackedResult{err: &protocol.RPCError{Code: rpcMethodNotFound, Message: "method not found"}, handled: true})
+}
+
+func replyWith(result trackedResult) func(context.Context) trackedResult {
+	return func(context.Context) trackedResult { return result }
 }
 
 func (s *Server) handleShutdown() {

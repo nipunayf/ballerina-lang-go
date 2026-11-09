@@ -25,25 +25,30 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/ls/protocol"
 )
 
-func (s *Server) handleCompletion(ctx context.Context, message protocol.Message) trackedResult {
+// Runs on the Serve goroutine so the request reads the text it was sent against,
+// not text from later didChange notifications.
+func (s *Server) prepareCompletion(message protocol.Message) func(context.Context) trackedResult {
 	var params protocol.CompletionParams
 	if json.Unmarshal(message.Params, &params) != nil {
-		return trackedResult{}
+		return replyWith(trackedResult{err: &protocol.RPCError{Code: rpcInvalidParams, Message: "invalid completion parameters"}, handled: true})
 	}
+	empty := replyWith(trackedResult{result: []protocol.CompletionItem{}, handled: true})
 	docURI, err := workspace.NewFileURI(params.TextDocument.URI)
 	if err != nil {
-		return trackedResult{}
+		return empty
 	}
 	text, ok := s.projects.DocumentText(docURI)
 	if !ok {
-		return trackedResult{result: []protocol.CompletionItem{}, handled: true}
+		return empty
 	}
 	offset, _ := utf16Offset(text, params.Position, true)
-	items, err := s.completion.Complete(ctx, completion.Request{
-		URI:    docURI,
-		Text:   text,
-		Offset: offset,
-	})
+	return func(ctx context.Context) trackedResult {
+		return s.handleCompletion(ctx, completion.Request{URI: docURI, Text: text, Offset: offset})
+	}
+}
+
+func (s *Server) handleCompletion(ctx context.Context, req completion.Request) trackedResult {
+	items, err := s.completion.Complete(ctx, req)
 	if err != nil {
 		if ctx.Err() != nil {
 			return trackedResult{err: &protocol.RPCError{Code: rpcRequestCancelled, Message: "request cancelled"}, handled: true}
