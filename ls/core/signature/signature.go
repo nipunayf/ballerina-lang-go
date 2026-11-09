@@ -53,7 +53,7 @@ func At(ctx stdcontext.Context, sm compile.SealedModule, uri workspace.DocumentU
 	}
 	fileIndex := sm.Context().DiagnosticEnv().FileIndex(name)
 	paths := nodeChainsAtOffset(sm.PackageNode(), offset, fileIndex)
-	node, args := callAtPaths(paths, fileIndex)
+	node, args := callAtPaths(paths, text, offset, fileIndex)
 	if node == nil {
 		return Help{}, false, nil
 	}
@@ -69,18 +69,18 @@ func At(ctx stdcontext.Context, sm compile.SealedModule, uri workspace.DocumentU
 	return help, true, ctx.Err()
 }
 
-func callAtPaths(paths [][]ast.BLangNode, fileIndex int) (ast.BLangNode, []ast.BLangExpression) {
+func callAtPaths(paths [][]ast.BLangNode, text string, offset, fileIndex int) (ast.BLangNode, []ast.BLangExpression) {
 	if len(paths) == 0 {
 		return nil, nil
 	}
-	node, args := innermostCall(paths[0])
-	if len(paths) > 1 && !emptyCallContext(paths, node, args, fileIndex) {
+	node, args := innermostCall(paths[0], text, offset)
+	if len(paths) > 1 && !emptyCallContext(paths, node, args, text, offset, fileIndex) {
 		return nil, nil
 	}
 	return node, args
 }
 
-func emptyCallContext(paths [][]ast.BLangNode, call ast.BLangNode, args []ast.BLangExpression, fileIndex int) bool {
+func emptyCallContext(paths [][]ast.BLangNode, call ast.BLangNode, args []ast.BLangExpression, text string, offset, fileIndex int) bool {
 	switch call.(type) {
 	case *ast.BLangInvocation, *ast.BLangRemoteMethodCallAction, *ast.BLangNewExpression:
 	default:
@@ -100,7 +100,7 @@ func emptyCallContext(paths [][]ast.BLangNode, call ast.BLangNode, args []ast.BL
 		}
 	}
 	for _, path := range paths {
-		inner, _ := innermostCall(path)
+		inner, _ := innermostCall(path, text, offset)
 		if inner != call {
 			return false
 		}
@@ -141,20 +141,60 @@ func spansCall(loc, callLoc ast.Location) bool {
 		loc.StartOffset() == callLoc.StartOffset() && loc.EndOffset() == callLoc.EndOffset()
 }
 
-func innermostCall(chain []ast.BLangNode) (ast.BLangNode, []ast.BLangExpression) {
+// innermostCall returns the innermost call in chain whose argument list can hold offset.
+// It skips a call when offset is at or after the call's closing parenthesis.
+func innermostCall(chain []ast.BLangNode, text string, offset int) (ast.BLangNode, []ast.BLangExpression) {
 	for i := len(chain) - 1; i >= 0; i-- {
-		switch n := chain[i].(type) {
-		case *ast.BLangInvocation:
-			return n, n.ArgExprs
-		case *ast.BLangRemoteMethodCallAction:
-			return n, n.ArgExprs
-		case *ast.BLangNewExpression:
-			return n, n.ArgsExprs
-		case *ast.BLangClientResourceAccessAction:
-			return n, nil
+		call, args := callArguments(chain[i])
+		if call != nil && !closedBefore(call, args, text, offset) {
+			return call, args
 		}
 	}
 	return nil, nil
+}
+
+func callArguments(node ast.BLangNode) (ast.BLangNode, []ast.BLangExpression) {
+	switch n := node.(type) {
+	case *ast.BLangInvocation:
+		return n, n.ArgExprs
+	case *ast.BLangRemoteMethodCallAction:
+		return n, n.ArgExprs
+	case *ast.BLangNewExpression:
+		return n, n.ArgsExprs
+	case *ast.BLangClientResourceAccessAction:
+		return n, nil
+	}
+	return nil, nil
+}
+
+// closedBefore reports whether call ends with its own closing parenthesis at or before offset.
+// The parser gives a missing closing parenthesis no width, so an unclosed call ends with its
+// last argument. That argument can itself end with a parenthesis, as in foo(1, (2).
+func closedBefore(call ast.BLangNode, args []ast.BLangExpression, text string, offset int) bool {
+	loc := call.GetPosition()
+	end, ok := contentEnd(loc, text)
+	if !ok || offset < end || text[end-1] != ')' {
+		return false
+	}
+	for _, arg := range args {
+		if arg == nil || spansCall(arg.GetPosition(), loc) {
+			continue
+		}
+		if argEnd, ok := contentEnd(arg.GetPosition(), text); ok && argEnd == end {
+			return false
+		}
+	}
+	return true
+}
+
+// contentEnd returns the end offset of loc without trailing whitespace. Error recovery can put
+// a missing token after whitespace, and the location then includes that whitespace.
+func contentEnd(loc ast.Location, text string) (int, bool) {
+	if !locationHasUsableOffsets(loc) || loc.EndOffset() > len(text) {
+		return 0, false
+	}
+	end := loc.StartOffset() + len(strings.TrimRight(text[loc.StartOffset():loc.EndOffset()], " \t\r\n"))
+	return end, end > loc.StartOffset()
 }
 
 // unsupportedParameter marks a malformed argument, such as an unimplemented spread argument.
