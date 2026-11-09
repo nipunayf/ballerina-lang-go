@@ -18,6 +18,7 @@ package completion
 import "testing"
 
 func TestRelevanceSortText(t *testing.T) {
+	t.Parallel()
 	neutral := neutralRelevance
 	if got, want := neutral, relevance(127); got != want {
 		t.Errorf("neutralRelevance = %d, want %d", got, want)
