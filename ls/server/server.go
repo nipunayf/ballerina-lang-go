@@ -379,7 +379,7 @@ func (s *Server) handleInitialize(_ context.Context, params json.RawMessage) (an
 	}
 	return protocol.InitializeResult{Capabilities: protocol.ServerCapabilities{
 		TextDocumentSync:   protocol.NewOptional(protocol.NewOrServerCapabilitiesTextDocumentSyncTextDocumentSyncOptions(opts)),
-		CompletionProvider: protocol.NewOptional(protocol.CompletionOptions{TriggerCharacters: protocol.NewOptional([]string{":", ".", ">", "@", "/", "\\", "?"})}),
+		CompletionProvider: protocol.NewOptional(protocol.CompletionOptions{TriggerCharacters: protocol.NewOptional([]string{":", "."})}),
 	}}, true
 }
 

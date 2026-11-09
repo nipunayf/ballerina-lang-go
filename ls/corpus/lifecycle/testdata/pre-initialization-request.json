@@ -37,12 +37,7 @@
           "completionProvider": {
             "triggerCharacters": [
               ":",
-              ".",
-              "\u003e",
-              "@",
-              "/",
-              "\\",
-              "?"
+              "."
             ]
           }
         }
