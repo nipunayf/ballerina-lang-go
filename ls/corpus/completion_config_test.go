@@ -74,7 +74,7 @@ func TestSingleRequestCompletionConfigs(t *testing.T) {
 		PackageOrg:     "",
 		PackageName:    "",
 		Repository:     "",
-		ProjectRoot:    "",
+		ProjectRoot:    "source/two-file-module",
 		Packages:       nil,
 		SnippetSupport: false,
 		ExactItems:     true,

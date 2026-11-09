@@ -24,10 +24,11 @@ import (
 )
 
 type cursor struct {
-	req      Request
-	sm       compile.SealedModule
-	packages []AvailablePackage
-	chain    []ast.BLangNode
+	req       Request
+	sm        compile.SealedModule
+	packages  []AvailablePackage
+	fileIndex int
+	chain     []ast.BLangNode
 
 	winnerNode    ast.BLangNode
 	winnerMatched bool
@@ -36,7 +37,7 @@ type cursor struct {
 func newCursor(req Request, sm compile.SealedModule, packages []AvailablePackage) *cursor {
 	name, _ := sm.NameOf(req.URI)
 	fileIndex := sm.Context().DiagnosticEnv().FileIndex(name)
-	c := &cursor{req: req, sm: sm, packages: packages, chain: nodeChainAtOffset(sm.PackageNode(), req.Text, req.Offset, fileIndex)}
+	c := &cursor{req: req, sm: sm, packages: packages, fileIndex: fileIndex, chain: nodeChainAtOffset(sm.PackageNode(), req.Text, req.Offset, fileIndex)}
 	c.winnerNode, c.winnerMatched = nearestChainMatch(c)
 	return c
 }
