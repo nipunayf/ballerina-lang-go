@@ -432,6 +432,32 @@ func callSignature(sm compile.SealedModule, node ast.BLangNode, chain []ast.BLan
 	return *ref, model.StripRemotePrefix(cx.SymbolName(originRef(cx, *ref))), sig, ok
 }
 
+// functionValueSignature reads the parameter types of a function-typed value, such as a variable or a
+// parameter, from its function type.
+func functionValueSignature(cx *context.CompilerContext, ref model.SymbolRef, sig model.UntypedFunctionSignature) (model.TypedFunctionSignature, bool) {
+	ty := cx.SymbolType(ref)
+	if semtypes.IsZero(ty) || !semtypes.IsSubtypeSimple(ty, semtypes.Function) {
+		return model.TypedFunctionSignature{}, false
+	}
+	tc := semtypes.ContextFrom(cx.GetTypeEnv())
+	paramList := semtypes.FunctionParamListType(tc, ty)
+	if semtypes.IsZero(paramList) {
+		return model.TypedFunctionSignature{}, false
+	}
+	count := len(sig.ParamNames)
+	if sig.HasRest {
+		count--
+	}
+	typed := model.TypedFunctionSignature{ParamTypes: make([]semtypes.SemType, count)}
+	for i := range count {
+		typed.ParamTypes[i] = semtypes.ListMemberTypeInnerVal(tc, paramList, semtypes.IntConst(int64(i)))
+	}
+	if sig.HasRest {
+		typed.RestParamType = semtypes.ListMemberTypeInnerVal(tc, paramList, semtypes.IntConst(int64(count)))
+	}
+	return typed, true
+}
+
 func originRef(cx *context.CompilerContext, ref model.SymbolRef) model.SymbolRef {
 	if mono, ok := cx.GetSymbol(ref).(model.MonomorphicFunctionSymbol); ok {
 		return mono.PolymorphicSymbol()
@@ -444,6 +470,9 @@ func render(sm compile.SealedModule, ref model.SymbolRef, name string, sig model
 	ready := false
 	if !ref.IsEmpty() && sm.Stage() >= compile.StageTopLevelTypeResolved {
 		typed, ready = sm.Context().FunctionTypedSignature(ref)
+		if !ready {
+			typed, ready = functionValueSignature(sm.Context(), ref, sig)
+		}
 	}
 	if ready {
 		count := len(sig.ParamNames)
@@ -484,7 +513,7 @@ func render(sm compile.SealedModule, ref model.SymbolRef, name string, sig model
 			if !semtypes.IsZero(ty) {
 				doc.Type = semtypes.ToString(tc, ty)
 				label.WriteString(doc.Type)
-				if !rest {
+				if !rest && name != "" {
 					label.WriteByte(' ')
 				}
 			}
@@ -494,7 +523,7 @@ func render(sm compile.SealedModule, ref model.SymbolRef, name string, sig model
 			if doc.Type != "" {
 				doc.Type += "..."
 			}
-			if ready && !semtypes.IsZero(typed.RestParamType) {
+			if ready && !semtypes.IsZero(typed.RestParamType) && name != "" {
 				label.WriteByte(' ')
 			}
 		}
