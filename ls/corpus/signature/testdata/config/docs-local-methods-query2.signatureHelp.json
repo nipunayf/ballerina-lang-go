@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`value**: Stored value."
+                "value": "**Parameter**  \n**`int` value**: Stored value."
               }
             }
           ]

@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...`values**: The value(s) to be printed"
+                "value": "**Parameter**  \n**`nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...` values**: The value(s) to be printed"
               }
             }
           ]

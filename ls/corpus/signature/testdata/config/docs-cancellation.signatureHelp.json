@@ -27,7 +27,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`count**: Original count."
+                "value": "**Parameter**  \n**`int` count**: Original count."
               }
             },
             {
@@ -37,7 +37,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`title**: Original title."
+                "value": "**Parameter**  \n**`string` title**: Original title."
               }
             }
           ]

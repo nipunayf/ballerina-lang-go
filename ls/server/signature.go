@@ -92,9 +92,8 @@ func (s *Server) handleSignature(ctx context.Context, request *signatureRequest)
 		}
 		doc := help.ParameterDocumentation[i]
 		parameters = append(parameters, protocol.ParameterInformation{
-			Label: label,
-			Documentation: protocol.NewOptional(protocol.NewOrParameterInformationDocumentationMarkupContent(
-				parameterDocumentationMarkup(doc.Name, doc.Type, doc.Description))),
+			Label:         label,
+			Documentation: protocol.NewOptional(s.parameterDocumentation(doc.Name, doc.Type, doc.Description)),
 		})
 	}
 	result := protocol.SignatureHelp{Signatures: []protocol.SignatureInformation{{Label: help.Label, Parameters: protocol.NewOptional(parameters)}}, ActiveSignature: protocol.NewOptional(uint32(0))}
@@ -136,14 +135,36 @@ func (s *Server) configureSignatureInformation(information protocol.ClientSignat
 	}
 }
 
+func (s *Server) parameterDocumentation(name, typeText, description string) protocol.OrParameterInformationDocumentation {
+	if s.signatureMarkdown {
+		return protocol.NewOrParameterInformationDocumentationMarkupContent(parameterDocumentationMarkup(name, typeText, description))
+	}
+	return protocol.NewOrParameterInformationDocumentationString("Parameter\n" + parameterDocumentationText(name, typeText, description))
+}
+
 func parameterDocumentationMarkup(name, typeText, description string) protocol.MarkupContent {
 	value := "**Parameter**  \n**"
 	if typeText != "" {
 		value += "`" + typeText + "`"
+		if name != "" {
+			value += " "
+		}
 	}
 	value += name + "**"
 	if description != "" {
 		value += ": " + description
 	}
 	return protocol.MarkupContent{Kind: protocol.MarkupKindMarkdown, Value: value}
+}
+
+func parameterDocumentationText(name, typeText, description string) string {
+	value := typeText
+	if typeText != "" && name != "" {
+		value += " "
+	}
+	value += name
+	if description != "" {
+		value += ": " + description
+	}
+	return value
 }

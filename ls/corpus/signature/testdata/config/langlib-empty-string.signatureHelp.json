@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`str**: the string to be converted"
+                "value": "**Parameter**  \n**`string` str**: the string to be converted"
               }
             }
           ]

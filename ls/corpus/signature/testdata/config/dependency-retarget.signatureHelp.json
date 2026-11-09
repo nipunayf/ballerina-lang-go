@@ -17,7 +17,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`newCount**"
+                "value": "**Parameter**  \n**`int` newCount**"
               }
             },
             {
@@ -27,7 +27,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`newTitle**"
+                "value": "**Parameter**  \n**`string` newTitle**"
               }
             }
           ]

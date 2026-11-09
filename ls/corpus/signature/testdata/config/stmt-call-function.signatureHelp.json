@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`float`a**: a float"
+                "value": "**Parameter**  \n**`float` a**: a float"
               }
             },
             {
@@ -31,7 +31,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`boolean`b**: b bool"
+                "value": "**Parameter**  \n**`boolean` b**: b bool"
               }
             }
           ]

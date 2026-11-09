@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`𐐀name**: Astral formal name."
+                "value": "**Parameter**  \n**`string` 𐐀name**: Astral formal name."
               }
             },
             {
@@ -31,7 +31,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`count**: Count parameter."
+                "value": "**Parameter**  \n**`int` count**: Count parameter."
               }
             }
           ]

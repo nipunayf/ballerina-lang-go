@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`s**: string representation of an integer"
+                "value": "**Parameter**  \n**`string` s**: string representation of an integer"
               }
             }
           ]

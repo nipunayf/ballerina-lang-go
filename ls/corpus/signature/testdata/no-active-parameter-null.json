@@ -114,17 +114,11 @@
             "parameters": [
               {
                 "label": "int first",
-                "documentation": {
-                  "kind": "markdown",
-                  "value": "**Parameter**  \n**`int`first**"
-                }
+                "documentation": "Parameter\nint first"
               },
               {
                 "label": "int second",
-                "documentation": {
-                  "kind": "markdown",
-                  "value": "**Parameter**  \n**`int`second**"
-                }
+                "documentation": "Parameter\nint second"
               }
             ]
           }

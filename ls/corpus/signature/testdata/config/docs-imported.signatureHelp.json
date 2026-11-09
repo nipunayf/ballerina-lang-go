@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`float`x**: First operand"
+                "value": "**Parameter**  \n**`float` x**: First operand"
               }
             },
             {
@@ -31,7 +31,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`float`y**: Second operand"
+                "value": "**Parameter**  \n**`float` y**: Second operand"
               }
             },
             {
@@ -41,7 +41,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`operation**: The operation to perform"
+                "value": "**Parameter**  \n**`string` operation**: The operation to perform"
               }
             }
           ]

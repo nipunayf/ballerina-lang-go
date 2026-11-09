@@ -17,7 +17,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`count**"
+                "value": "**Parameter**  \n**`int` count**"
               }
             }
           ]
