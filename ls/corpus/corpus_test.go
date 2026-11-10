@@ -50,7 +50,6 @@ type transcript struct {
 	Messages                []json.RawMessage `json:"messages"`
 	Expected                []json.RawMessage `json:"expected"`
 	HoldSignatureDependency bool              `json:"holdSignatureDependency,omitempty"`
-	SignatureRepository     bool              `json:"signatureRepository,omitempty"`
 	Unordered               bool              `json:"unordered,omitempty"`
 }
 
@@ -225,13 +224,9 @@ func runTranscriptWithCheck(t *testing.T, fixturePath string, check func(*worksp
 	defer bus.Close()
 	var gate *signatureGateRepository
 	var options []workspace.Option
-	if fixture.HoldSignatureDependency || fixture.SignatureRepository {
-		var repository projects.Repository = projects.NewFileSystemRepository(os.DirFS(filepath.Join(rootPath, "repository")), ".")
-		if fixture.HoldSignatureDependency {
-			gate = newSignatureGateRepository(repository)
-			repository = gate
-		}
-		options = append(options, workspace.WithRepositories([]projects.Repository{repository}))
+	if fixture.HoldSignatureDependency {
+		gate = newSignatureGateRepository(projects.NewFileSystemRepository(os.DirFS(filepath.Join(rootPath, "repository")), "."))
+		options = append(options, workspace.WithRepositories([]projects.Repository{gate}))
 	}
 	projectService := workspace.New(os.DirFS, bus, options...)
 	compiler := compile.New(projectService, bus, compile.WithDebounce(0))
