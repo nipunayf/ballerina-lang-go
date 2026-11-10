@@ -65,7 +65,10 @@ func At(ctx stdcontext.Context, sm compile.SealedModule, uri workspace.DocumentU
 	if !ok {
 		return Help{}, false, nil
 	}
-	help := render(sm, ref, name, sig, parameter)
+	help, ok := render(sm, ref, name, sig, parameter)
+	if !ok {
+		return Help{}, false, nil
+	}
 	return help, true, ctx.Err()
 }
 
@@ -465,7 +468,10 @@ func originRef(cx *context.CompilerContext, ref model.SymbolRef) model.SymbolRef
 	return ref
 }
 
-func render(sm compile.SealedModule, ref model.SymbolRef, name string, sig model.UntypedFunctionSignature, parameter int) Help {
+// render builds the label and parameter documentation. The boolean is false when the label
+// would have an empty part: a parameter of a function value has no name, and has no type
+// when type resolution did not run.
+func render(sm compile.SealedModule, ref model.SymbolRef, name string, sig model.UntypedFunctionSignature, parameter int) (Help, bool) {
 	var typed model.TypedFunctionSignature
 	ready := false
 	if !ref.IsEmpty() && sm.Stage() >= compile.StageTopLevelTypeResolved {
@@ -484,6 +490,9 @@ func render(sm compile.SealedModule, ref model.SymbolRef, name string, sig model
 		for _, ty := range typed.ParamTypes {
 			ready = ready && !semtypes.IsZero(ty)
 		}
+	}
+	if !ready && slices.Contains(sig.ParamNames, "") {
+		return Help{}, false
 	}
 	tc := semtypes.ContextFrom(sm.Context().GetTypeEnv())
 	var label strings.Builder
@@ -536,5 +545,5 @@ func render(sm compile.SealedModule, ref model.SymbolRef, name string, sig model
 	if parameter >= 0 && parameter < len(sig.ParamNames) {
 		help.ActiveParameter = &parameter
 	}
-	return help
+	return help, true
 }
