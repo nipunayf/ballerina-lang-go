@@ -18,6 +18,7 @@ package server
 
 import (
 	"io/fs"
+	"slices"
 	"strings"
 
 	"github.com/ballerina-nutcracker/ballerina/lib/langlibs"
@@ -25,9 +26,15 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/ls/core/completion"
 )
 
+var predeclaredLangLibs = []string{
+	"lang.boolean", "lang.decimal", "lang.error", "lang.float", "lang.function", "lang.future",
+	"lang.int", "lang.map", "lang.natural", "lang.object", "lang.stream", "lang.string",
+	"lang.table", "lang.transaction", "lang.typedesc", "lang.xml",
+}
+
 // bundledPackages lists the lang and standard library packages embedded in the
 // binary. Every project resolves them, so completion can offer them without a
-// package repository.
+// package repository. Predeclared lang libraries are left out.
 func bundledPackages() []completion.AvailablePackage {
 	var packages []completion.AvailablePackage
 	for _, fsys := range []fs.FS{langlibs.FS, stdlibs.FS} {
@@ -35,7 +42,7 @@ func bundledPackages() []completion.AvailablePackage {
 		for _, org := range orgs {
 			names, _ := fs.ReadDir(fsys, org.Name())
 			for _, name := range names {
-				if !name.IsDir() || strings.Contains(name.Name(), ".__") {
+				if !name.IsDir() || strings.Contains(name.Name(), ".__") || isPredeclaredLangLib(org.Name(), name.Name()) {
 					continue
 				}
 				packages = append(packages, completion.AvailablePackage{Organization: org.Name(), Name: name.Name()})
@@ -43,4 +50,8 @@ func bundledPackages() []completion.AvailablePackage {
 		}
 	}
 	return packages
+}
+
+func isPredeclaredLangLib(org, name string) bool {
+	return org == "ballerina" && slices.Contains(predeclaredLangLibs, name)
 }
