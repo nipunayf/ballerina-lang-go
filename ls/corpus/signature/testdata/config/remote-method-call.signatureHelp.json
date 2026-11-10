@@ -17,7 +17,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`id**"
+                "value": "**Parameter**  \n**`string` id**"
               }
             },
             {
@@ -27,7 +27,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`age**"
+                "value": "**Parameter**  \n**`int` age**"
               }
             },
             {
@@ -37,7 +37,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`name**"
+                "value": "**Parameter**  \n**`string` name**"
               }
             }
           ]

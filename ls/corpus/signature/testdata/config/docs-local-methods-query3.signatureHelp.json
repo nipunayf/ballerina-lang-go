@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`value**: Sent value."
+                "value": "**Parameter**  \n**`int` value**: Sent value."
               }
             }
           ]

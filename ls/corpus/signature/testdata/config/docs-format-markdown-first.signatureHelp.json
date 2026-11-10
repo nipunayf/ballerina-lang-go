@@ -1,5 +1,5 @@
 {
-  "source": "docs-format-markdown-first.bal",
+  "source": "docs-format.bal",
   "position": {
     "line": 20,
     "character": 13
@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`value**: Documented value."
+                "value": "**Parameter**  \n**`int` value**: Documented value."
               }
             }
           ]

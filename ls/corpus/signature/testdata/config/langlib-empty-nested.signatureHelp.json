@@ -21,14 +21,14 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`[nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...]`arr**: the array"
+                "value": "**Parameter**  \n**`[nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...]` arr**: the array"
               }
             }
           ]
         }
       ],
       "activeSignature": 0,
-      "activeParameter": 0
+      "activeParameter": 1
     }
   ]
 }

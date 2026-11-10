@@ -17,7 +17,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`blank**"
+                "value": "**Parameter**  \n**`int` blank**"
               }
             },
             {
@@ -27,7 +27,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`documented**: Useful."
+                "value": "**Parameter**  \n**`string` documented**: Useful."
               }
             }
           ]

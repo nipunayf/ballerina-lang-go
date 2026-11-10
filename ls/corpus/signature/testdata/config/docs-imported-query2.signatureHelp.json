@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`size**: Initial size."
+                "value": "**Parameter**  \n**`int` size**: Initial size."
               }
             }
           ]

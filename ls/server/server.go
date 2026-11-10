@@ -126,6 +126,7 @@ type Server struct {
 	snippetSupport    bool
 	signatureOffsets  bool
 	signatureMarkdown bool
+	signatureNoActive bool
 	initialized       bool
 	shuttingDown      bool
 

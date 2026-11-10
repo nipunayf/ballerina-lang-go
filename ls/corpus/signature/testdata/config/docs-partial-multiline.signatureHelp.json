@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`count**: First count line.\nSecond count line."
+                "value": "**Parameter**  \n**`int` count**: First count line.\nSecond count line."
               }
             },
             {
@@ -31,7 +31,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string`title**"
+                "value": "**Parameter**  \n**`string` title**"
               }
             },
             {
@@ -41,7 +41,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`string...`extra**: Extra values."
+                "value": "**Parameter**  \n**`string...` extra**: Extra values."
               }
             }
           ]

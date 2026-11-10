@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`value**: Value to put."
+                "value": "**Parameter**  \n**`int` value**: Value to put."
               }
             }
           ]

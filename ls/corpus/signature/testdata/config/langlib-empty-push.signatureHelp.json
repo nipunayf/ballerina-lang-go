@@ -17,7 +17,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`[int...]`arr**"
+                "value": "**Parameter**  \n**`[int...]` arr**"
               }
             },
             {
@@ -27,7 +27,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int...`vals**"
+                "value": "**Parameter**  \n**`int...` vals**"
               }
             }
           ]

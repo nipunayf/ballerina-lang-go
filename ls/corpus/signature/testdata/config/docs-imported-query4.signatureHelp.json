@@ -21,7 +21,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int`seed**: Initial seed."
+                "value": "**Parameter**  \n**`int` seed**: Initial seed."
               }
             }
           ]

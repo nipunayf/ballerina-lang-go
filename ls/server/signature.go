@@ -92,9 +92,8 @@ func (s *Server) handleSignature(ctx context.Context, request *signatureRequest)
 		}
 		doc := help.ParameterDocumentation[i]
 		parameters = append(parameters, protocol.ParameterInformation{
-			Label: label,
-			Documentation: protocol.NewOptional(protocol.NewOrParameterInformationDocumentationMarkupContent(
-				parameterDocumentationMarkup(doc.Name, doc.Type, doc.Description))),
+			Label:         label,
+			Documentation: protocol.NewOptional(s.parameterDocumentation(doc.Name, doc.Type, doc.Description)),
 		})
 	}
 	result := protocol.SignatureHelp{Signatures: []protocol.SignatureInformation{{Label: help.Label, Parameters: protocol.NewOptional(parameters)}}, ActiveSignature: protocol.NewOptional(uint32(0))}
@@ -107,13 +106,27 @@ func (s *Server) handleSignature(ctx context.Context, request *signatureRequest)
 		}
 		result.Signatures[0].Documentation = protocol.NewOptional(documentation)
 	}
-	if help.ActiveParameter != nil {
-		result.ActiveParameter = protocol.NewOptionalNullable(protocol.NewOrSignatureHelpActiveParameterUinteger(uint32(*help.ActiveParameter)))
-	}
+	result.ActiveParameter = s.activeParameter(help.ActiveParameter, len(parameters))
 	return trackedResult{handled: true, result: result}
 }
 
+// activeParameter encodes a missing active parameter as null when the client supports it.
+// Otherwise it uses an out-of-range index, because an omitted value defaults to 0.
+func (s *Server) activeParameter(active *int, parameters int) protocol.OptionalNullable[protocol.OrSignatureHelpActiveParameter] {
+	switch {
+	case active != nil:
+		return protocol.NewOptionalNullable(protocol.NewOrSignatureHelpActiveParameterUinteger(uint32(*active)))
+	case parameters == 0:
+		return protocol.OptionalNullable[protocol.OrSignatureHelpActiveParameter]{}
+	case s.signatureNoActive:
+		return protocol.NullOptionalNullable[protocol.OrSignatureHelpActiveParameter]()
+	default:
+		return protocol.NewOptionalNullable(protocol.NewOrSignatureHelpActiveParameterUinteger(uint32(parameters)))
+	}
+}
+
 func (s *Server) configureSignatureInformation(information protocol.ClientSignatureInformationOptions) {
+	s.signatureNoActive, _ = information.NoActiveParameterSupport.Value()
 	if parameters, ok := information.ParameterInformation.Value(); ok {
 		s.signatureOffsets, _ = parameters.LabelOffsetSupport.Value()
 	}
@@ -122,14 +135,36 @@ func (s *Server) configureSignatureInformation(information protocol.ClientSignat
 	}
 }
 
+func (s *Server) parameterDocumentation(name, typeText, description string) protocol.OrParameterInformationDocumentation {
+	if s.signatureMarkdown {
+		return protocol.NewOrParameterInformationDocumentationMarkupContent(parameterDocumentationMarkup(name, typeText, description))
+	}
+	return protocol.NewOrParameterInformationDocumentationString("Parameter\n" + parameterDocumentationText(name, typeText, description))
+}
+
 func parameterDocumentationMarkup(name, typeText, description string) protocol.MarkupContent {
 	value := "**Parameter**  \n**"
 	if typeText != "" {
 		value += "`" + typeText + "`"
+		if name != "" {
+			value += " "
+		}
 	}
 	value += name + "**"
 	if description != "" {
 		value += ": " + description
 	}
 	return protocol.MarkupContent{Kind: protocol.MarkupKindMarkdown, Value: value}
+}
+
+func parameterDocumentationText(name, typeText, description string) string {
+	value := typeText
+	if typeText != "" && name != "" {
+		value += " "
+	}
+	value += name
+	if description != "" {
+		value += ": " + description
+	}
+	return value
 }

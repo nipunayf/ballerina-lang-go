@@ -17,7 +17,7 @@
               ],
               "documentation": {
                 "kind": "markdown",
-                "value": "**Parameter**  \n**`int|string`value**"
+                "value": "**Parameter**  \n**`int|string` value**"
               }
             }
           ]
