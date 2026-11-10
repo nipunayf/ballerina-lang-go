@@ -145,11 +145,20 @@ func declaredAfterCursor(c *cursor, loc ast.Location) bool {
 	return locationHasUsableOffsets(loc) && loc.FileIndex() == c.fileIndex && loc.StartOffset() > c.req.Offset
 }
 
-// A variable is not in scope in its own declaration, including its initializer.
+// A variable is not in scope in its own declaration, including its initializer. A foreach variable is not in
+// scope in the foreach collection.
 func declaresVariableAtCursor(c *cursor, loc ast.Location) bool {
 	for _, node := range c.chain {
-		variable, ok := node.(*ast.BLangVariable)
-		if ok && variable.Name != nil && sameLocation(variable.Name.GetPosition(), loc) {
+		var variable *ast.BLangVariable
+		switch node := node.(type) {
+		case *ast.BLangVariable:
+			variable = node
+		case *ast.BLangForeach:
+			if node.VariableDef != nil && node.Collection != nil && locationContains(node.Collection.GetPosition(), c.req.Offset) {
+				variable = node.VariableDef.Var
+			}
+		}
+		if variable != nil && variable.Name != nil && sameLocation(variable.Name.GetPosition(), loc) {
 			return true
 		}
 	}
