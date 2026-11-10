@@ -42,7 +42,7 @@ func TestNoResolveOrEditsCompletionCorpus(t *testing.T) {
 	if err := json.Unmarshal(fixture.Expected[0], &response); err != nil {
 		t.Fatal(err)
 	}
-	want := []string{":", ".", ">", "@", "/", "\\", "?"}
+	want := []string{":", "."}
 	provider, ok := response.Result.Capabilities.CompletionProvider.Value()
 	if !ok {
 		t.Fatal("missing completion provider")

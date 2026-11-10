@@ -155,17 +155,8 @@ func WithLogger(logger *observability.Logger) Option {
 	}
 }
 
-// WithCompletionOptions replaces the completion service with one using options.
-// To retain available packages, include completion.WithAvailablePackages here;
-// this option and WithAvailablePackages overwrite earlier completion options.
-func WithCompletionOptions(options ...completion.Option) Option {
-	return func(s *Server) {
-		s.completion = completion.New(s.compiler, options...)
-	}
-}
-
-// WithAvailablePackages replaces the completion service with one using packages.
-// It discards earlier completion options; use WithCompletionOptions to combine them.
+// WithAvailablePackages replaces the completion service with one using packages
+// instead of the bundled lang and standard library packages.
 func WithAvailablePackages(packages []completion.AvailablePackage) Option {
 	return func(s *Server) {
 		s.completion = completion.New(s.compiler, completion.WithAvailablePackages(packages))
@@ -179,7 +170,7 @@ func New(transport protocol.Transport, projects *workspace.ProjectService, compi
 		transport:     transport,
 		projects:      projects,
 		compiler:      compiler,
-		completion:    completion.New(compiler),
+		completion:    completion.New(compiler, completion.WithAvailablePackages(bundledPackages())),
 		bus:           bus,
 		lastPublished: make(map[string]uint64),
 		registry:      newRequestRegistry(),
@@ -301,14 +292,12 @@ func (s *Server) handleTrackedRequest(ctx context.Context, message protocol.Mess
 		// Initialize before dispatch so a release cannot race the worker's startup.
 		entry.release = make(chan struct{})
 	}
-	if message.Method == "textDocument/signatureHelp" {
-		entry.signature = s.captureSignature(message.Params)
-	}
+	run := s.prepareTracked(message)
 	s.requestWG.Add(1)
 	go func() {
 		defer s.requestWG.Done()
 		defer s.registry.unregister(idKey)
-		res := s.dispatchTracked(reqCtx, message)
+		res := run(reqCtx)
 		if !res.handled {
 			return
 		}
@@ -337,17 +326,22 @@ type trackedResult struct {
 	handled bool
 }
 
-func (s *Server) dispatchTracked(ctx context.Context, message protocol.Message) trackedResult {
+// prepareTracked runs on the Serve goroutine and returns the work for the request goroutine.
+func (s *Server) prepareTracked(message protocol.Message) func(context.Context) trackedResult {
 	switch message.Method {
 	case testBlockMethod:
-		return s.handleTestBlockRequest(ctx, message)
+		return func(ctx context.Context) trackedResult { return s.handleTestBlockRequest(ctx, message) }
 	case "textDocument/signatureHelp":
-		id, _ := requestIDKey(message.ID)
-		return s.handleSignature(ctx, s.registry.lookup(id).signature)
+		request := s.captureSignature(message.Params)
+		return func(ctx context.Context) trackedResult { return s.handleSignature(ctx, request) }
 	case "textDocument/completion":
-		return s.handleCompletion(ctx, message)
+		return s.prepareCompletion(message)
 	}
-	return trackedResult{err: &protocol.RPCError{Code: rpcMethodNotFound, Message: "method not found"}, handled: true}
+	return replyWith(trackedResult{err: &protocol.RPCError{Code: rpcMethodNotFound, Message: "method not found"}, handled: true})
+}
+
+func replyWith(result trackedResult) func(context.Context) trackedResult {
+	return func(context.Context) trackedResult { return result }
 }
 
 func (s *Server) handleShutdown() {
@@ -404,7 +398,7 @@ func (s *Server) handleInitialize(_ context.Context, params json.RawMessage) (an
 	return protocol.InitializeResult{Capabilities: protocol.ServerCapabilities{
 		TextDocumentSync:      protocol.NewOptional(protocol.NewOrServerCapabilitiesTextDocumentSyncTextDocumentSyncOptions(opts)),
 		SignatureHelpProvider: protocol.NewOptional(protocol.SignatureHelpOptions{TriggerCharacters: protocol.NewOptional([]string{"(", ","})}),
-		CompletionProvider:    protocol.NewOptional(protocol.CompletionOptions{TriggerCharacters: protocol.NewOptional([]string{":", ".", ">", "@", "/", "\\", "?"})}),
+		CompletionProvider:    protocol.NewOptional(protocol.CompletionOptions{TriggerCharacters: protocol.NewOptional([]string{":", "."})}),
 	}}, true
 }
 

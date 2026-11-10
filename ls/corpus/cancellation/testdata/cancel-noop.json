@@ -60,12 +60,7 @@
           "completionProvider": {
             "triggerCharacters": [
               ":",
-              ".",
-              "\u003e",
-              "@",
-              "/",
-              "\\",
-              "?"
+              "."
             ]
           },
           "signatureHelpProvider": {

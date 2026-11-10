@@ -18,34 +18,41 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"regexp"
-	"unicode/utf16"
-	"unicode/utf8"
 
 	"github.com/ballerina-nutcracker/ballerina/ls/core/completion"
 	"github.com/ballerina-nutcracker/ballerina/ls/core/workspace"
 	"github.com/ballerina-nutcracker/ballerina/ls/protocol"
 )
 
-func (s *Server) handleCompletion(ctx context.Context, message protocol.Message) trackedResult {
+// Runs on the Serve goroutine so the request reads the text it was sent against,
+// not text from later didChange notifications.
+func (s *Server) prepareCompletion(message protocol.Message) func(context.Context) trackedResult {
 	var params protocol.CompletionParams
 	if json.Unmarshal(message.Params, &params) != nil {
-		return trackedResult{}
+		return replyWith(trackedResult{err: &protocol.RPCError{Code: rpcInvalidParams, Message: "invalid completion parameters"}, handled: true})
 	}
+	empty := replyWith(trackedResult{result: []protocol.CompletionItem{}, handled: true})
 	docURI, err := workspace.NewFileURI(params.TextDocument.URI)
 	if err != nil {
-		return trackedResult{}
+		return empty
 	}
 	text, ok := s.projects.DocumentText(docURI)
 	if !ok {
-		return trackedResult{result: []protocol.CompletionItem{}, handled: true}
+		return empty
 	}
-	offset := byteOffsetFromPosition(text, params.Position)
-	items, err := s.completion.Complete(ctx, completion.Request{
-		URI:    docURI,
-		Text:   text,
-		Offset: offset,
-	})
+	offset, _ := utf16Offset(text, params.Position, true)
+	return func(ctx context.Context) trackedResult {
+		return s.handleCompletion(ctx, completion.Request{URI: docURI, Text: text, Offset: offset})
+	}
+}
+
+func (s *Server) handleCompletion(ctx context.Context, req completion.Request) trackedResult {
+	items, err := s.completion.Complete(ctx, req)
+	if errors.Is(err, completion.ErrStaleText) {
+		return trackedResult{result: protocol.CompletionList{IsIncomplete: true, Items: []protocol.CompletionItem{}}, handled: true}
+	}
 	if err != nil {
 		if ctx.Err() != nil {
 			return trackedResult{err: &protocol.RPCError{Code: rpcRequestCancelled, Message: "request cancelled"}, handled: true}
@@ -76,54 +83,4 @@ func downgradeSnippetItems(items []protocol.CompletionItem) {
 		}
 		item.InsertTextFormat = protocol.Optional[protocol.InsertTextFormat]{}
 	}
-}
-
-// Positions clamp to the line or document end; a position within a surrogate
-// pair resolves to the rune's starting byte.
-func byteOffsetFromPosition(text string, position protocol.Position) int {
-	line := 0
-	lineStart := 0
-	for i := 0; i < len(text) && line < int(position.Line); {
-		switch text[i] {
-		case '\r':
-			if i+1 < len(text) && text[i+1] == '\n' {
-				i += 2
-			} else {
-				i++
-			}
-			line++
-			lineStart = i
-		case '\n':
-			i++
-			line++
-			lineStart = i
-		default:
-			_, size := utf8.DecodeRuneInString(text[i:])
-			if size == 0 {
-				return i
-			}
-			i += size
-		}
-	}
-	if line < int(position.Line) {
-		return len(text)
-	}
-
-	character := 0
-	for i := lineStart; i < len(text); {
-		if text[i] == '\r' || text[i] == '\n' || character >= int(position.Character) {
-			return i
-		}
-		r, size := utf8.DecodeRuneInString(text[i:])
-		if r == utf8.RuneError && size == 0 {
-			return i
-		}
-		width := len(utf16.Encode([]rune{r}))
-		if character+width > int(position.Character) {
-			return i
-		}
-		character += width
-		i += size
-	}
-	return len(text)
 }

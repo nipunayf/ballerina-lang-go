@@ -189,12 +189,7 @@
           "completionProvider": {
             "triggerCharacters": [
               ":",
-              ".",
-              "\u003e",
-              "@",
-              "/",
-              "\\",
-              "?"
+              "."
             ]
           },
           "signatureHelpProvider": {
@@ -267,12 +262,6 @@
           "kind": 3,
           "detail": "function() returns nil",
           "insertText": "main"
-        },
-        {
-          "label": "updated",
-          "kind": 6,
-          "detail": "int",
-          "insertText": "updated"
         }
       ]
     },

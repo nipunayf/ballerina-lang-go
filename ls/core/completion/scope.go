@@ -91,7 +91,7 @@ func sameLocation(left, right ast.Location) bool {
 
 func walkScope(c *cursor, visit func(model.SymbolRef)) {
 	seenSpaces := make(map[*model.SymbolSpace]bool)
-	visitSpace := func(space *model.SymbolSpace) {
+	visitSpace := func(space *model.SymbolSpace, declarationOrdered bool) {
 		if space == nil || seenSpaces[space] {
 			return
 		}
@@ -102,7 +102,7 @@ func walkScope(c *cursor, visit func(model.SymbolRef)) {
 				continue
 			}
 			loc := c.sm.Context().SymbolLocation(ref)
-			if locationHasUsableOffsets(loc) && loc.StartOffset() > c.req.Offset {
+			if (declarationOrdered && declaredAfterCursor(c, loc)) || declaresVariableAtCursor(c, loc) {
 				continue
 			}
 			visit(ref)
@@ -111,20 +111,20 @@ func walkScope(c *cursor, visit func(model.SymbolRef)) {
 	addScope := func(scope model.Scope) model.Scope {
 		switch scope := scope.(type) {
 		case *model.BlockScope:
-			visitSpace(scope.Main)
+			visitSpace(scope.Main, true)
 			return scope.Parent
 		case *model.FunctionScope:
-			visitSpace(scope.Main)
+			visitSpace(scope.Main, true)
 			return scope.Parent
 		case *model.ModuleScope:
-			visitSpace(scope.Main)
+			visitSpace(scope.Main, false)
 			return nil
 		case *model.PackageScope:
 			for _, space := range scope.MainSpaces {
-				visitSpace(space)
+				visitSpace(space, false)
 			}
 			if scope.Virtual != nil {
-				visitSpace(scope.Virtual.Main)
+				visitSpace(scope.Virtual.Main, false)
 			}
 		}
 		return nil
@@ -139,6 +139,30 @@ func walkScope(c *cursor, visit func(model.SymbolRef)) {
 	if pkgScope := c.sm.PackageNode().Scope; pkgScope != nil {
 		addScope(pkgScope)
 	}
+}
+
+func declaredAfterCursor(c *cursor, loc ast.Location) bool {
+	return locationHasUsableOffsets(loc) && loc.StartOffset() > c.req.Offset
+}
+
+// A variable is not in scope in its own declaration, including its initializer. A foreach variable is not in
+// scope in the foreach collection.
+func declaresVariableAtCursor(c *cursor, loc ast.Location) bool {
+	for _, node := range c.chain {
+		var variable *ast.BLangVariable
+		switch node := node.(type) {
+		case *ast.BLangVariable:
+			variable = node
+		case *ast.BLangForeach:
+			if node.VariableDef != nil && node.Collection != nil && locationContains(node.Collection.GetPosition(), c.req.Offset) {
+				variable = node.VariableDef.Var
+			}
+		}
+		if variable != nil && variable.Name != nil && sameLocation(variable.Name.GetPosition(), loc) {
+			return true
+		}
+	}
+	return false
 }
 
 func lexicalSymbolKind(kind model.SymbolKind) bool {
