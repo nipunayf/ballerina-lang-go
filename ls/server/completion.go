@@ -18,6 +18,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"regexp"
 
 	"github.com/ballerina-nutcracker/ballerina/ls/core/completion"
@@ -49,6 +50,9 @@ func (s *Server) prepareCompletion(message protocol.Message) func(context.Contex
 
 func (s *Server) handleCompletion(ctx context.Context, req completion.Request) trackedResult {
 	items, err := s.completion.Complete(ctx, req)
+	if errors.Is(err, completion.ErrStaleText) {
+		return trackedResult{result: protocol.CompletionList{IsIncomplete: true, Items: []protocol.CompletionItem{}}, handled: true}
+	}
 	if err != nil {
 		if ctx.Err() != nil {
 			return trackedResult{err: &protocol.RPCError{Code: rpcRequestCancelled, Message: "request cancelled"}, handled: true}

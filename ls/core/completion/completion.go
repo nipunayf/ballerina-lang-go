@@ -19,6 +19,7 @@ package completion
 
 import (
 	stdcontext "context"
+	"errors"
 
 	"github.com/ballerina-nutcracker/ballerina/ls/core/compile"
 	"github.com/ballerina-nutcracker/ballerina/ls/core/workspace"
@@ -37,6 +38,9 @@ type AvailablePackage struct {
 	Organization string
 	Name         string
 }
+
+// ErrStaleText reports that the sealed module was parsed from text newer than the request text.
+var ErrStaleText = errors.New("completion request text is stale")
 
 // Option configures a completion service.
 type Option func(*Service)
@@ -64,7 +68,7 @@ func New(compiler *compile.CompilationService, options ...Option) *Service {
 }
 
 // Complete returns candidates at req.Offset, clamped to the bounds of req.Text.
-// It returns no candidates when the sealed module was parsed from text other than req.Text.
+// It returns ErrStaleText when the sealed module was parsed from text other than req.Text.
 func (s *Service) Complete(ctx stdcontext.Context, req Request) ([]protocol.CompletionItem, error) {
 	if req.Offset < 0 {
 		req.Offset = 0
@@ -82,8 +86,12 @@ func (s *Service) Complete(ctx stdcontext.Context, req Request) ([]protocol.Comp
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if text, ok := sm.SourceText(req.URI); !ok || text != req.Text {
+	text, ok := sm.SourceText(req.URI)
+	if !ok {
 		return emptyItems, nil
+	}
+	if text != req.Text {
+		return nil, ErrStaleText
 	}
 	return completeAt(req, sm, s.packages), nil
 }
