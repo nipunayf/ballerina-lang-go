@@ -745,7 +745,7 @@ func typeDefinitionContextAt(req Request) (typeDefinitionContext, bool) {
 	}
 	tokens := typeDefinitionTokens(req.Text[:req.Offset])
 	keyword := lastTypeDefinitionKeyword(tokens)
-	if keyword < 0 {
+	if keyword < 0 || req.Offset <= tokens[keyword].end {
 		return typeDefinitionContext{}, false
 	}
 	name := nextTopLevelWord(tokens, keyword+1)

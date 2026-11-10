@@ -58,6 +58,14 @@ func nearestChainMatch(c *cursor) (ast.BLangNode, bool) {
 			if node.PkgAlias != nil && node.PkgAlias.GetValue() != "" && locationContains(node.GetPosition(), c.req.Offset) {
 				return c.chain[i], true
 			}
+		case *ast.BLangTypeDefinition:
+			if i == 0 || node.IsEnum() || node.Name == nil {
+				continue
+			}
+			namePosition := node.Name.GetPosition()
+			if _, inModule := c.chain[i-1].(*ast.BLangPackage); inModule && c.req.Offset < namePosition.StartOffset() {
+				return c.chain[i-1], true
+			}
 		case *ast.BLangBlockStmt, *ast.BLangBlockFunctionBody:
 			if i+1 == len(c.chain) {
 				return c.chain[i], true
