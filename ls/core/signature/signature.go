@@ -214,7 +214,8 @@ type argumentSlot struct {
 // list, is in a malformed argument, or is on an included-record parameter that the type
 // resolver synthesized from named arguments.
 func activeParameter(call ast.BLangNode, args []ast.BLangExpression, sig model.UntypedFunctionSignature, text string, offset, fileIndex int) (int, bool) {
-	if end, ok := calleeEnd(call, fileIndex); ok && offset < end {
+	end, ok := calleeEnd(call, fileIndex)
+	if ok && (offset < end || !opensArgumentList(call, text, end)) {
 		return 0, false
 	}
 	receivers := 0
@@ -266,6 +267,15 @@ func commaIn(text string, start, end int) int {
 		}
 	}
 	return -1
+}
+
+// opensArgumentList reports whether a parenthesis follows the callee. The AST gives new Box and
+// new Box() the same node, so the text decides.
+func opensArgumentList(call ast.BLangNode, text string, calleeEnd int) bool {
+	if _, ok := call.(*ast.BLangNewExpression); !ok {
+		return true
+	}
+	return calleeEnd <= len(text) && strings.HasPrefix(strings.TrimLeft(text[calleeEnd:], " \t\r\n"), "(")
 }
 
 // calleeEnd returns the end offset of the call's name or class, which precedes the argument list.
