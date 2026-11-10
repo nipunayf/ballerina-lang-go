@@ -61,7 +61,7 @@ func At(ctx stdcontext.Context, sm compile.SealedModule, uri workspace.DocumentU
 	if !ok {
 		return Help{}, false, nil
 	}
-	parameter, ok := activeParameter(node, args, sig, offset, fileIndex)
+	parameter, ok := activeParameter(node, args, sig, text, offset, fileIndex)
 	if !ok {
 		return Help{}, false, nil
 	}
@@ -213,7 +213,7 @@ type argumentSlot struct {
 // into source order by position. The boolean is false when offset is not inside the argument
 // list, is in a malformed argument, or is on an included-record parameter that the type
 // resolver synthesized from named arguments.
-func activeParameter(call ast.BLangNode, args []ast.BLangExpression, sig model.UntypedFunctionSignature, offset, fileIndex int) (int, bool) {
+func activeParameter(call ast.BLangNode, args []ast.BLangExpression, sig model.UntypedFunctionSignature, text string, offset, fileIndex int) (int, bool) {
 	if end, ok := calleeEnd(call, fileIndex); ok && offset < end {
 		return 0, false
 	}
@@ -223,7 +223,7 @@ func activeParameter(call ast.BLangNode, args []ast.BLangExpression, sig model.U
 	}
 	slots, named, synthesized := argumentSlots(call, args, receivers, sig, fileIndex)
 	index := 0
-	for index < len(slots) && slots[index].end < offset {
+	for index < len(slots) && afterSlot(slots, index, text, offset) {
 		index++
 	}
 	parameter := -1
@@ -234,6 +234,38 @@ func activeParameter(call ast.BLangNode, args []ast.BLangExpression, sig model.U
 		parameter = positionalParameter(receivers+index, sig)
 	}
 	return parameter, parameter != unsupportedParameter && !synthesized[parameter]
+}
+
+// afterSlot reports whether offset is after the comma that ends slots[index]. Without a comma,
+// as in foo(1 "x"), the cursor stays in the slot.
+func afterSlot(slots []argumentSlot, index int, text string, offset int) bool {
+	slot := slots[index]
+	if offset <= slot.end {
+		return false
+	}
+	gapEnd := min(offset, len(text))
+	if index+1 < len(slots) {
+		gapEnd = min(gapEnd, slots[index+1].start)
+	}
+	comma := commaIn(text, slot.end, gapEnd)
+	return comma >= 0 && comma < offset
+}
+
+// commaIn returns the offset of the first comma in text[start:end] outside a comment, or -1.
+func commaIn(text string, start, end int) int {
+	for i := start; i < end; i++ {
+		switch {
+		case text[i] == ',':
+			return i
+		case strings.HasPrefix(text[i:end], "//"):
+			newline := strings.IndexByte(text[i:end], '\n')
+			if newline < 0 {
+				return -1
+			}
+			i += newline
+		}
+	}
+	return -1
 }
 
 // calleeEnd returns the end offset of the call's name or class, which precedes the argument list.
