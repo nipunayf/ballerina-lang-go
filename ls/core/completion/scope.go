@@ -142,7 +142,7 @@ func walkScope(c *cursor, visit func(model.SymbolRef)) {
 }
 
 func declaredAfterCursor(c *cursor, loc ast.Location) bool {
-	return locationHasUsableOffsets(loc) && loc.FileIndex() == c.fileIndex && loc.StartOffset() > c.req.Offset
+	return locationHasUsableOffsets(loc) && loc.StartOffset() > c.req.Offset
 }
 
 // A variable is not in scope in its own declaration, including its initializer. A foreach variable is not in
