@@ -31,6 +31,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/ballerina-nutcracker/ballerina/ls/core/compile"
 	"github.com/ballerina-nutcracker/ballerina/ls/core/event"
@@ -249,7 +250,11 @@ func runTranscriptWithCheck(t *testing.T, fixturePath string, check func(*worksp
 				t.Fatal("signature dependency action needs holdSignatureDependency")
 			}
 			if seg.signatureAction == awaitSignatureDependency {
-				<-gate.entered
+				select {
+				case <-gate.entered:
+				case <-time.After(time.Minute):
+					t.Fatal("no dependency fetch started within one minute")
+				}
 				if _, _, sealed := compiler.DiagnosticsFor(rootPath); sealed {
 					t.Fatal("signature dependency gate must precede a sealed generation")
 				}
