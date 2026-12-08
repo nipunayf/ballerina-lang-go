@@ -146,7 +146,6 @@ func discoverCompletionConfigs(t *testing.T, configDir string) []string {
 func skipList() []string {
 	// TODO: These configs are blocked by https://github.com/ballerina-nutcracker/ballerina/issues/1011.
 	return []string{
-		"completion/testdata/enum_decl_ctx/config/config1.json",
 		"completion/testdata/enum_decl_ctx/config/config3.json",
 		"completion/testdata/enum_decl_ctx/config/config4.json",
 	}

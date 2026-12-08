@@ -1,0 +1,230 @@
+{
+  "source": "",
+  "sources": null,
+  "messages": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "capabilities": {
+          "textDocument": {
+            "completion": {
+              "completionItem": {
+                "snippetSupport": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "${root}/main.bal",
+          "languageId": "ballerina",
+          "version": 1,
+          "text": "public enum Colour { }\n"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "$test/flush",
+      "params": {}
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "textDocument/completion",
+      "params": {
+        "textDocument": {
+          "uri": "${root}/main.bal"
+        },
+        "position": {
+          "line": 0,
+          "character": 22
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "$test/flushRequests",
+      "params": {}
+    }
+  ],
+  "expected": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "textDocumentSync": {
+            "openClose": true,
+            "change": 2,
+            "save": true
+          },
+          "completionProvider": {
+            "triggerCharacters": [
+              ":",
+              "."
+            ]
+          },
+          "signatureHelpProvider": {
+            "triggerCharacters": [
+              "(",
+              ","
+            ]
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/publishDiagnostics",
+      "params": {
+        "uri": "${root}/main.bal",
+        "diagnostics": [
+          {
+            "range": {
+              "start": {
+                "line": 0,
+                "character": 0
+              },
+              "end": {
+                "line": 1,
+                "character": 0
+              }
+            },
+            "severity": 1,
+            "code": "SYNTAX_ERROR",
+            "source": "ballerina",
+            "message": "missing enum member"
+          }
+        ]
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": [
+        {
+          "label": "annotation",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "annotation",
+          "insertText": "annotation ${1:typeName} ${2:name} on ${3:attachmentPoint};",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "class",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "class",
+          "insertText": "class ${1:className} {\n\t${2}\n}",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "const",
+          "kind": 14,
+          "detail": "Keyword",
+          "filterText": "const",
+          "insertText": "const "
+        },
+        {
+          "label": "enum",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "enum",
+          "insertText": "enum ${1:enumName} {\n\t${2}\n}",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "function",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "function",
+          "insertText": "function ${1:name}(${2})${3} {\n\t${4}\n}",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "function \u003cname\u003e(..) =\u003e \u003cexpression\u003e",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "function",
+          "insertText": "function ${1:name}(${2})${3} =\u003e (${4});",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "import",
+          "kind": 14,
+          "detail": "Keyword",
+          "filterText": "import",
+          "insertText": "import "
+        },
+        {
+          "label": "service",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "service",
+          "insertText": "service on ${1:listenerName} {\n\t${2}\n}",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "type",
+          "kind": 14,
+          "detail": "Keyword",
+          "filterText": "type",
+          "insertText": "type "
+        },
+        {
+          "label": "type \u003cErrorName\u003e error\u003c?\u003e",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "type_error",
+          "insertText": "type ${1:ErrorName} error\u003c${2:map\u003canydata\u003e}\u003e;",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "type \u003cObjectName\u003e object",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "type_object",
+          "insertText": "type ${1:ObjectName} object {${2}};",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "type \u003cRecordName\u003e record {||}",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "type_record",
+          "insertText": "type ${1:RecordName} record {|\n\t${2}\n|};",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "type \u003cRecordName\u003e record {}",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "type_record",
+          "insertText": "type ${1:RecordName} record {\n\t${2}\n};",
+          "insertTextFormat": 2
+        },
+        {
+          "label": "xmlns",
+          "kind": 15,
+          "detail": "Snippet",
+          "filterText": "xmlns",
+          "insertText": "xmlns \"${1}\" as ${2:ns};",
+          "insertTextFormat": 2
+        }
+      ]
+    }
+  ]
+}

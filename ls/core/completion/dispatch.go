@@ -17,6 +17,7 @@
 package completion
 
 import (
+	"github.com/ballerina-nutcracker/ballerina/ast"
 	"github.com/ballerina-nutcracker/ballerina/ls/core/compile"
 	"github.com/ballerina-nutcracker/ballerina/ls/protocol"
 )
@@ -43,9 +44,48 @@ func dispatch(c *cursor) []protocol.CompletionItem {
 		if !h.syntaxOnly && c.sm.Stage() < compile.StageLocalTypeResolved {
 			continue
 		}
+		if h.name == moduleHandler.name && insideRecoveredEnumBody(c) {
+			continue
+		}
 		if ctx, ok := h.match(c); ok {
 			return h.build(c, ctx)
 		}
 	}
 	return emptyItems
+}
+
+func insideRecoveredEnumBody(c *cursor) bool {
+	for _, node := range c.chain {
+		enum, ok := node.(*ast.BLangBadTopLevelNode)
+		if !ok || enum.RecoveredKind() != ast.BadTopLevelNodeEnum {
+			continue
+		}
+		// The cursor chain is already restricted to the request's file.
+		position := enum.GetPosition()
+		var open, close ast.Location
+		openCount, closeCount := 0, 0
+		for _, token := range enum.RecoveredTokens() {
+			switch token.Text() {
+			case "{":
+				open = token.GetPosition()
+				openCount++
+			case "}":
+				close = token.GetPosition()
+				closeCount++
+			}
+		}
+		if openCount != 1 || closeCount != 1 {
+			continue
+		}
+		if position.FileIndex() <= 0 || open.FileIndex() != position.FileIndex() || close.FileIndex() != position.FileIndex() ||
+			open.StartOffset() < 0 || open.EndOffset()-open.StartOffset() != 1 ||
+			close.StartOffset() < 0 || close.EndOffset()-close.StartOffset() != 1 || close.EndOffset() > len(c.req.Text) ||
+			open.EndOffset() > close.StartOffset() {
+			continue
+		}
+		if open.EndOffset() <= c.req.Offset && c.req.Offset <= close.StartOffset() {
+			return true
+		}
+	}
+	return false
 }
