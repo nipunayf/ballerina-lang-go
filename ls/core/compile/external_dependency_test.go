@@ -19,11 +19,13 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/ballerina-nutcracker/ballerina/ls/core/event"
 	"github.com/ballerina-nutcracker/ballerina/ls/core/workspace"
 	"github.com/ballerina-nutcracker/ballerina/projects"
+	"github.com/ballerina-nutcracker/ballerina/semantics"
 )
 
 const externalDependencySource = "import acme/dep;\n\npublic function main() {\n    dep:Public value = {};\n}\n"
@@ -179,4 +181,95 @@ func externalSnapshots(t *testing.T, pkg *projects.Package, snapshots map[projec
 		t.Fatal("external dependency modules were not committed")
 	}
 	return external
+}
+
+func TestTransitiveStandardLibraryImport(t *testing.T) {
+	for _, imports := range []string{"import ballerina/http;\nimport ballerina/io;\n", "import ballerina/io;\nimport ballerina/http;\n"} {
+		t.Run(imports, func(t *testing.T) {
+			ps, svc := newTestServices(t)
+			u := tempFileURI(t, "main.bal")
+			applyOpen(t, ps, u, imports+`
+http:Client cl = check new ("https://microsoftedge.github.io/Demos/json-dummy-data/64KB.json");
+public function main() returns error? {
+ json val = check cl->get("");
+ io:println(val);
+}
+`)
+			requireNoUnknown(t, compileMessages(t, svc, u))
+			_, pkg := currentPackage(t, ps, u)
+			pd := newPackageDriver(pkg, ps.OpenText, nil, nil)
+			pd.advanceAll(stageTopLevelTypeResolved)
+			identifier := semantics.PackageIdentifier{OrgName: "ballerina", ModuleName: "io"}
+			if _, ok := pd.publicSymbols[identifier]; !ok {
+				t.Error("root missing IO exports")
+			}
+			if _, ok := pd.externalProjections[identifier]; !ok {
+				t.Error("root missing IO projection")
+			}
+		})
+	}
+}
+
+func TestExternalImportBoundaries(t *testing.T) {
+	for _, tc := range []struct{ name, source, want string }{
+		{"io-only", "import ballerina/io;\npublic function main() { io:println(\"hello\"); }\n", ""},
+		{"http-only", "import ballerina/http;\npublic function main() { io:println(\"x\"); }\n", "Unknown symbol: println"},
+		{"missing-package", "import absent/missing;\npublic function main() {}\n", "Unknown import"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ps, svc := newTestServices(t)
+			u := tempFileURI(t, "main.bal")
+			applyOpen(t, ps, u, tc.source)
+			messages := compileMessages(t, svc, u)
+			if tc.want == "" {
+				if len(messages) != 0 {
+					t.Fatalf("diagnostics = %q, want none", messages)
+				}
+				return
+			}
+			for _, message := range messages {
+				if strings.Contains(message, tc.want) {
+					return
+				}
+			}
+			t.Fatalf("diagnostics = %q, want %q", messages, tc.want)
+		})
+	}
+}
+
+func TestTransitiveLocalRepositoryImport(t *testing.T) {
+	root := t.TempDir()
+	const source = "import acme/alpha;\nimport acme/beta;\npublic function main() { int a = alpha:value(); int b = beta:value(); }\n"
+	files := map[string]string{
+		"Ballerina.toml": "[package]\norg = \"test\"\nname = \"main\"\nversion = \"0.1.0\"\n",
+		"main.bal":       source,
+	}
+	for name, source := range map[string]string{"alpha": "import acme/beta;\npublic function value() returns int { return beta:value(); }\n", "beta": "public function value() returns int { return 42; }\n"} {
+		base := "repository/acme/" + name + "/0.1.0/go1.27/"
+		files[base+"bala.json"] = `{"bala_version":"3.0.0"}`
+		files[base+"package.json"] = `{"organization":"acme","name":"` + name + `","version":"0.1.0","platform":"go1.27","modules":[]}`
+		dependencies := "[]"
+		if name == "alpha" {
+			dependencies = `[{"org":"acme","name":"beta","version":"0.1.0"}]`
+		}
+		files[base+"dependency-graph.json"] = `{"packages":[{"org":"acme","name":"` + name + `","version":"0.1.0","dependencies":` + dependencies + `,"modules":[]}],"modules":[{"org":"acme","package_name":"` + name + `","version":"0.1.0","module_name":"` + name + `","dependencies":[]}]}`
+		files[base+"modules/"+name+"/main.bal"] = source
+	}
+	for name, content := range files {
+		path := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bus := event.New()
+	repository := projects.NewFileSystemRepository(os.DirFS(filepath.Join(root, "repository")), ".")
+	ps := workspace.New(os.DirFS, bus, workspace.WithRepositories([]projects.Repository{repository}))
+	svc := New(ps, bus, WithDebounce(0))
+	t.Cleanup(func() { svc.Shutdown(); bus.Close() })
+	u := fileURI(t, filepath.Join(root, "main.bal"))
+	applyOpen(t, ps, u, source)
+	requireNoUnknown(t, compileMessages(t, svc, u))
 }
