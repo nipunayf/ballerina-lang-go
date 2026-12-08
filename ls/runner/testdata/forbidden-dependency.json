@@ -1,0 +1,26 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "forbidden-dependency",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import ballerina/io; int before = init(); function init() returns int {io:println(\"must not execute\");return 1;} public function main() {_ = before;} "
+      },
+      {
+        "path": "Ballerina.toml",
+        "content": "[package]\norg=\"demo\"\nname=\"app\"\nversion=\"0.1.0\"\n\n[[dependency]]\norg=\"ballerina\"\nname=\"file\"\nversion=\"0.0.1\"\n"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "unsupported-capability",
+  "message": "dependency",
+  "stdout": "",
+  "stderr": ""
+}

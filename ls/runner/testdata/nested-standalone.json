@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "nested-standalone",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "folder/main.bal"
+    },
+    "files": [
+      {
+        "path": "folder/main.bal",
+        "content": "import ballerina/io; public function main() {io:println(\"nested\");}"
+      }
+    ]
+  },
+  "status": "completed",
+  "reason": "",
+  "stdout": "nested\n",
+  "stderr": "",
+  "message": ""
+}

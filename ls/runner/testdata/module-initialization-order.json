@@ -1,0 +1,30 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "module-initialization-order",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "Ballerina.toml",
+        "content": "[package]\norg=\"demo\"\nname=\"app\"\nversion=\"0.1.0\"\n"
+      },
+      {
+        "path": "main.bal",
+        "content": "import demo/app.util; import ballerina/io; int value=util:count; public function main() {io:println(value);}"
+      },
+      {
+        "path": "modules/util/util.bal",
+        "content": "import ballerina/io; public int count=initialize(); function initialize() returns int {io:println(\"init util\");return 1;}"
+      }
+    ]
+  },
+  "status": "completed",
+  "reason": "",
+  "stdout": "init util\n1\n",
+  "stderr": "",
+  "message": ""
+}

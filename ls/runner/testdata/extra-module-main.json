@@ -1,0 +1,30 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "extra-module-main",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "public function main() {}"
+      },
+      {
+        "path": "Ballerina.toml",
+        "content": "[package]\norg=\"demo\"\nname=\"app\"\nversion=\"0.1.0\"\n"
+      },
+      {
+        "path": "modules/util/util.bal",
+        "content": "public function main() {}"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "invalid-target",
+  "stdout": "",
+  "stderr": "",
+  "message": "main"
+}

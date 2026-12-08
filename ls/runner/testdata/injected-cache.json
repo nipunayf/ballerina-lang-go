@@ -1,0 +1,26 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "injected-cache",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "main.bal"
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import ballerina/io; int before = init(); function init() returns int {io:println(\"must not execute\");return 1;} public function main() {_ = before;} "
+      },
+      {
+        "path": ".ballerina/repositories/local/bala/demo/evil/0.1.0/go1.27/Bala.toml",
+        "content": "bala_version=\"3.0.0\""
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "invalid-target",
+  "message": "snapshot",
+  "stdout": "",
+  "stderr": ""
+}

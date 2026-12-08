@@ -1,0 +1,26 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "load-error",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "public function main() {}"
+      },
+      {
+        "path": "Ballerina.toml",
+        "content": "[package]\norg=\"demo\"\nname=\"app\"\nversion=\"bad\"\n"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "load",
+  "stdout": "",
+  "stderr": "ERROR",
+  "message": ""
+}

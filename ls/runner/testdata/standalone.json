@@ -1,0 +1,9 @@
+{
+  "request": {
+    "type": "start", "version": 1, "runId": "standalone",
+    "target": {"kind": "single-file", "entryPath": "hello.bal"},
+    "files": [{"path": "hello.bal", "content": "import ballerina/io; public function main() { io:println(\"hello 🦀\"); io:fprintln(io:stderr, \"problem\"); }"}]
+  },
+  "status": "completed", "reason": "", "stdout": "hello 🦀\n", "stderr": "problem\n",
+  "streams": ["stdout", "stderr"]
+}

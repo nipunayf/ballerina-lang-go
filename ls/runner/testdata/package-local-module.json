@@ -1,0 +1,30 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "package-local-module",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import demo/app.util; import ballerina/io; public function main() {io:println(util:value());}"
+      },
+      {
+        "path": "Ballerina.toml",
+        "content": "[package]\norg=\"demo\"\nname=\"app\"\nversion=\"0.1.0\"\n"
+      },
+      {
+        "path": "modules/util/util.bal",
+        "content": "public function value() returns int {return 42;}"
+      }
+    ]
+  },
+  "status": "completed",
+  "reason": "",
+  "stdout": "42\n",
+  "stderr": "",
+  "message": ""
+}

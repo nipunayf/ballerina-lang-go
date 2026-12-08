@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "syntax-error",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "main.bal"
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "public function main() {int x = ;}"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "compile",
+  "message": "",
+  "stdout": "",
+  "stderr": "ERROR"
+}

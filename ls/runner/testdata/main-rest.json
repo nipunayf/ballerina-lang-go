@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "main-rest",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "main.bal"
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "public function main(string... args) {}"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "invalid-target",
+  "stdout": "",
+  "stderr": "",
+  "message": "parameters"
+}

@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "extern-object-method",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "main.bal"
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import ballerina/io; int before = init(); function init() returns int {io:println(\"must not execute\");return 1;} public function main() {_ = before;} class Thing {function call() = external;}"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "unsupported-capability",
+  "message": "external",
+  "stdout": "",
+  "stderr": ""
+}

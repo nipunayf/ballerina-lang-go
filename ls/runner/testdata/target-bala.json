@@ -1,0 +1,26 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "target-bala",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "hello.bal",
+        "content": "import ballerina/io; public function main() { io:println(\"hello \ud83e\udd80\"); io:fprintln(io:stderr, \"problem\"); }"
+      },
+      {
+        "path": "Bala.toml",
+        "content": "bala_version=\"3.0.0\""
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "invalid-target",
+  "stdout": "",
+  "stderr": "",
+  "message": ""
+}

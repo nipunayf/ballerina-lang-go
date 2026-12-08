@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "aliased-io",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "main.bal"
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import ballerina/io as console; public function main() {console:print(\"a\"); console:fprint(console:stdout,\"b\"); console:println(\"c\"); console:fprintln(console:stderr,\"err\");}"
+      }
+    ]
+  },
+  "status": "completed",
+  "reason": "",
+  "message": "",
+  "stdout": "abc\n",
+  "stderr": "err\n"
+}

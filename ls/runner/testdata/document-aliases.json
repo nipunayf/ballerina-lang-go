@@ -1,0 +1,30 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "document-aliases",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import ballerina/io as console; public function main() {console:println(value());}"
+      },
+      {
+        "path": "Ballerina.toml",
+        "content": "[package]\norg=\"demo\"\nname=\"app\"\nversion=\"0.1.0\"\n"
+      },
+      {
+        "path": "other.bal",
+        "content": "import ballerina/io as other; function value() returns string {other:fprint(other:stderr,\"other\");return \"ok\";}"
+      }
+    ]
+  },
+  "status": "completed",
+  "reason": "",
+  "message": "",
+  "stdout": "ok\n",
+  "stderr": "other"
+}

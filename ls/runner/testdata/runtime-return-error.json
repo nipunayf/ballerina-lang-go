@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "runtime-return-error",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "main.bal"
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "public function main() returns error? {return error(\"returned failure\");}"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "runtime",
+  "stdout": "",
+  "stderr": "",
+  "message": "returned failure"
+}

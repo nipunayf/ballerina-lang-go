@@ -1,0 +1,26 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "target-outside-package",
+    "target": {
+      "kind": "package",
+      "entryPath": "pkg"
+    },
+    "files": [
+      {
+        "path": "hello.bal",
+        "content": "import ballerina/io; public function main() { io:println(\"hello \ud83e\udd80\"); io:fprintln(io:stderr, \"problem\"); }"
+      },
+      {
+        "path": "pkg/Ballerina.toml",
+        "content": "[package]\norg=\"demo\"\nname=\"app\"\nversion=\"0.1.0\""
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "invalid-target",
+  "stdout": "",
+  "stderr": "",
+  "message": ""
+}

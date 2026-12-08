@@ -1,0 +1,26 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "target-workspace",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "hello.bal",
+        "content": "import ballerina/io; public function main() { io:println(\"hello \ud83e\udd80\"); io:fprintln(io:stderr, \"problem\"); }"
+      },
+      {
+        "path": "Ballerina.toml",
+        "content": "[workspace]\npackages=[\"pkg\"]"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "invalid-target",
+  "stdout": "",
+  "stderr": "",
+  "message": ""
+}

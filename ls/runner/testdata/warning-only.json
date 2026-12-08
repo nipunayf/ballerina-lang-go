@@ -1,0 +1,26 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "warning-only",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import ballerina/io; public function main() {io:println(\"ok\");}"
+      },
+      {
+        "path": "Ballerina.toml",
+        "content": "[package]\norg=\"demo\"\nname=\"app\"\nversion=\"0.1.0\"\n\n[[dependency]]\norg=\"ballerina\"\nname=\"io\"\nversion=\"0.0.1\"\nrepository=\"local\"\n"
+      }
+    ]
+  },
+  "status": "completed",
+  "reason": "",
+  "message": "",
+  "stdout": "ok\n",
+  "stderr": "WARNING"
+}

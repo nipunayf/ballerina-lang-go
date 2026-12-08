@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "aliased-forbidden-value",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "main.bal"
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import ballerina/io as console; function bad() {var fn = console:openReadableFile; _ = fn;} public function main() {}"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "unsupported-capability",
+  "message": "io:openReadableFile",
+  "stdout": "",
+  "stderr": ""
+}

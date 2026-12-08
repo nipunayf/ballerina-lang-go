@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "unused-forbidden-reference",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "main.bal"
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import ballerina/io as console; public function main() {if false { _ = console:openReadableFile(\"secret\");}}"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "unsupported-capability",
+  "message": "io:openReadableFile",
+  "stdout": "",
+  "stderr": ""
+}

@@ -1,0 +1,30 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "transitive-import",
+    "target": {
+      "kind": "package",
+      "entryPath": "."
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "import demo/app.util; public function main() {_ = util:value();}"
+      },
+      {
+        "path": "Ballerina.toml",
+        "content": "[package]\norg=\"demo\"\nname=\"app\"\nversion=\"0.1.0\"\n"
+      },
+      {
+        "path": "modules/util/util.bal",
+        "content": "import ballerina/os; public function value() returns string {return os:getEnv(\"SECRET\");}"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "unsupported-capability",
+  "message": "import",
+  "stdout": "",
+  "stderr": ""
+}

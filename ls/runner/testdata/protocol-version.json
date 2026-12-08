@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 2,
+    "runId": "protocol-version",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "hello.bal"
+    },
+    "files": [
+      {
+        "path": "hello.bal",
+        "content": "import ballerina/io; public function main() { io:println(\"hello \ud83e\udd80\"); io:fprintln(io:stderr, \"problem\"); }"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "protocol",
+  "stdout": "",
+  "stderr": "",
+  "message": ""
+}

@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "start",
+    "version": 1,
+    "runId": "runtime-panic",
+    "target": {
+      "kind": "single-file",
+      "entryPath": "main.bal"
+    },
+    "files": [
+      {
+        "path": "main.bal",
+        "content": "public function main() {panic error(\"failure\");}"
+      }
+    ]
+  },
+  "status": "failed",
+  "reason": "runtime",
+  "stdout": "",
+  "stderr": "",
+  "message": "failure"
+}
